@@ -16,7 +16,7 @@ async function findClientID() {
         }
 
         let clientid = sc.match(/"hydratable"\s*:\s*"apiClient"\s*,\s*"data"\s*:\s*\{\s*"id"\s*:\s*"([^"]+)"/)?.[1];
-        if (!clientid) { // if its not in the html, loop through scripts until we find it
+        if (!clientid) {
             const scripts = sc.matchAll(/<script.+src="(.+)">/g);
 
             for (let script of scripts) {
@@ -36,8 +36,6 @@ async function findClientID() {
             }
         }
 
-        if (!clientid) return;
-
         cachedID.version = scVersion;
         cachedID.id = clientid;
 
@@ -45,6 +43,7 @@ async function findClientID() {
     } catch {}
 }
 
+const qualityOrder = ["hq", "sq", "lq"];
 const findBestForPreset = (transcodings, preset) => {
     let inferior;
     for (const entry of transcodings) {
@@ -58,7 +57,12 @@ const findBestForPreset = (transcodings, preset) => {
             if (protocol === 'progressive') {
                 return entry;
             }
-
+            
+            // skip if we're trying to override the higher quality audio
+            if (inferior && qualityOrder.indexOf(entry?.quality) > qualityOrder.indexOf(inferior.quality)) {
+                continue;
+            }
+            
             inferior = entry;
         }
     }
@@ -167,9 +171,11 @@ export default async function(obj) {
         copyright: json.license?.trim(),
     }
 
+    const artworkUrl = json.artwork_url ?? json.user.avatar_url;
+
     let cover;
-    if (json.artwork_url) {
-        const coverUrl = json.artwork_url.replace(/-large/, "-t1080x1080");
+    if (artworkUrl) {
+        const coverUrl = artworkUrl.replace(/-large/, "-t1080x1080");
         const testCover = await fetch(coverUrl)
             .then(r => r.status === 200)
             .catch(() => {});
