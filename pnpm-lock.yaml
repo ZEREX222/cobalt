@@ -45,7 +45,7 @@ importers:
         version: 4.1.1
       hls-parser:
         specifier: ^0.16.1
-        version: 0.16.1
+        version: 0.16.2
       ipaddr.js:
         specifier: 2.5.0
         version: 2.5.0
@@ -1528,8 +1528,8 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hls-parser@0.16.1:
-    resolution: {integrity: sha512-6B2XobrddgXNl1pXw0dKXq0ovczjzra/pam7ifV0G/RXpt4bEbQcE6ndY+kGGlrNxB3zE42s7xmIypwG+sxh9A==}
+  hls-parser@0.16.2:
+    resolution: {integrity: sha512-cEkmSZjPQsQrlDoI277WiYThLGbzZbdzMIObv6nv6YMZRRNXoNbauAFUgKyIdKAY59mD9QqMNzhSutQSKlw1kg==}
 
   html-encoding-sniffer@6.0.0:
     resolution: {integrity: sha512-CV9TW3Y3f8/wT0BRFc1/KAVQ3TUHiXmaAb6VW9vtiMFf7SLoMd1PdAc4W3KFOFETBJUb90KatHqlsZMWV+R9Gg==}
@@ -3620,7 +3620,7 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hls-parser@0.16.1: {}
+  hls-parser@0.16.2: {}
 
   html-encoding-sniffer@6.0.0:
     dependencies:
