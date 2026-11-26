@@ -146,12 +146,44 @@ export default function instagram(obj) {
 
         let embedData = JSON.parse(data?.match(/"init",\[\],\[(.*?)\]\],/)[1]);
 
-        if (!embedData || !embedData?.contextJSON) return false;
+        if (!embedData) return false;
+        if (!embedData.contextJSON) return extractSimpleEmbedPhoto(data, embedData);
 
         embedData = JSON.parse(embedData.contextJSON);
         if (embedData.context.copyright_blocked) return;
 
         return embedData;
+    }
+
+    // single photo posts only get a "simple" embed without contextJSON,
+    // but it still has the full image, so we can use it as long as
+    // the post is definitely a single photo and not a video or a carousel
+    function extractSimpleEmbedPhoto(html, embedData) {
+        if (embedData.isSidecar) return;
+
+        const img = html.match(/<img class="EmbeddedMediaImage"[^>]*>/)?.[0];
+        if (!img) return;
+
+        const decode = s => s?.replace(/&amp;/g, '&');
+        const src = decode(img.match(/ src="(.*?)"/)?.[1]);
+        if (!src) return;
+
+        try {
+            const efg = new URL(src).searchParams.get('efg');
+            const tag = JSON.parse(Buffer.from(efg, 'base64').toString())?.vencode_tag;
+            if (!tag?.includes('photo')) return;
+        } catch {
+            return;
+        }
+
+        const largest = decode(img.match(/ srcset="(.*?)"/)?.[1])
+            ?.split(',')
+            .map(e => e.trim().split(' '))
+            .map(([url, width]) => ({ url, width: parseInt(width) || 0 }))
+            .reduce((a, b) => a.width >= b.width ? a : b, { width: 0 })
+            ?.url;
+
+        return { gql_data: { shortcode_media: { display_url: largest || src } } };
     }
 
     async function getGQLParams(id, cookie) {
